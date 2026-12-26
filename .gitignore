@@ -1,0 +1,23 @@
+# WorkBuddy 内部工作目录（项目记忆、会话日志等，不发布）
+.workbuddy/
+
+# 临时构建与测试脚本
+_build/
+_m/
+_shots/
+_*.py
+_*.mjs
+_*.png
+_gh_*.json
+_gh_headers.txt
+*.tmp
+
+# 设计草稿 / 拆图层 / 生图原始大文件（站点用的压缩展示图在 docs/assets/，这里不入库以保持仓库轻量）
+generated-images/
+* - 拆分图层/
+*.miora
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

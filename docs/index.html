@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<meta name="color-scheme" content="dark">
+<title>游乐园雪夜 · 梦幻圣诞树 — Three.js 3D 场景</title>
+<meta name="description" content="一个用 Three.js 手工搭建的单文件 3D 圣诞树场景：深绿云杉巨树、金色魔法光带、正五角星、午夜星空与青绿极光、街后游乐园与巨型摩天轮。含手机适配版、桌面版与早期版本，纯静态托管在 GitHub Pages。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060d20'/%3E%3Cpath d='M16 4l3.4 7.6 8.3.8-6.2 5.5 1.8 8.1L16 21.8 8.7 26l1.8-8.1L4.3 12.4l8.3-.8z' fill='%23ffd16e'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="游乐园雪夜 · 梦幻圣诞树">
+<meta property="og:title" content="游乐园雪夜 · 梦幻圣诞树 — Three.js 3D 场景">
+<meta property="og:description" content="深绿云杉巨树、金色魔法光带、正五角星、青绿极光与游乐园巨型摩天轮。单文件 Three.js 场景，手机直接打开。">
+<meta property="og:url" content="https://meng135mei.github.io/xmas-dream-tree/">
+<meta property="og:image" content="https://meng135mei.github.io/xmas-dream-tree/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="游乐园雪夜 · 梦幻圣诞树 — Three.js 3D 场景">
+<meta name="twitter:description" content="深绿云杉巨树、金色魔法光带、正五角星、青绿极光与游乐园巨型摩天轮。单文件 Three.js 场景，手机直接打开。">
+<meta name="twitter:image" content="https://meng135mei.github.io/xmas-dream-tree/assets/og-cover.jpg">
+<style>
+  :root{
+    --bg: #040915;
+    --ink: #eef4ff;
+    --muted: rgba(222,234,255,.72);
+    --faint: rgba(204,220,255,.52);
+    --gold: #ffd16e;
+    --orange: #ff9d4d;
+    --teal: #59f0c8;
+    --line: rgba(255,255,255,.1);
+    --card: linear-gradient(160deg, rgba(22,36,68,.78), rgba(8,13,26,.88));
+    --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", serif;
+    --sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+    --radius: 22px;
+    --max: 1120px;
+  }
+  *{ box-sizing: border-box; }
+  html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+  body{
+    margin: 0; min-height: 100%; color: var(--ink); font-family: var(--sans); line-height: 1.6;
+    background:
+      radial-gradient(1100px 620px at 88% -8%, rgba(89,240,200,.17), transparent 62%),
+      radial-gradient(900px 540px at 4% 2%, rgba(255,157,77,.14), transparent 64%),
+      radial-gradient(760px 480px at 50% 104%, rgba(74,112,232,.17), transparent 66%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* 星空：固定在背景上的稀疏星点 */
+  body::before{
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .75;
+    background-image:
+      radial-gradient(1.3px 1.3px at 12% 16%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 24% 7%, #d6e6ff, transparent 62%),
+      radial-gradient(1.6px 1.6px at 37% 22%, #fff5d8, transparent 62%),
+      radial-gradient(1px 1px at 49% 9%, #cfe4ff, transparent 62%),
+      radial-gradient(1.2px 1.2px at 61% 18%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 72% 6%, #ffe9c2, transparent 62%),
+      radial-gradient(1.5px 1.5px at 84% 14%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 93% 27%, #cfe4ff, transparent 62%),
+      radial-gradient(1px 1px at 7% 42%, #d6e6ff, transparent 62%),
+      radial-gradient(1.3px 1.3px at 33% 39%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 57% 45%, #fff5d8, transparent 62%),
+      radial-gradient(1.2px 1.2px at 79% 37%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 95% 52%, #cfe4ff, transparent 62%),
+      radial-gradient(1.2px 1.2px at 18% 64%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 42% 71%, #d6e6ff, transparent 62%),
+      radial-gradient(1.4px 1.4px at 66% 66%, #fff, transparent 62%),
+      radial-gradient(1px 1px at 88% 74%, #ffe9c2, transparent 62%);
+    background-repeat: no-repeat;
+  }
+  a{ color: inherit; }
+  img{ display: block; max-width: 100%; height: auto; }
+  .wrap{ position: relative; z-index: 1; width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+
+  /* 顶栏 */
+  .topbar{ display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0 6px; }
+  .brand{ display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .04em; font-size: 15px; }
+  .brand svg{ width: 22px; height: 22px; flex: none; filter: drop-shadow(0 0 8px rgba(255,200,110,.65)); }
+  .brand small{ font-weight: 500; color: var(--faint); font-size: 12px; letter-spacing: .08em; margin-left: 2px; }
+  .ghost{
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+    color: #e9f1ff; font-size: 13.5px; font-weight: 600; letter-spacing: .03em; text-decoration: none;
+    transition: background .2s, border-color .2s, transform .15s;
+  }
+  .ghost:active{ transform: scale(.97); }
+
+  /* 主视觉 */
+  .hero{ display: grid; grid-template-columns: 1.04fr .96fr; gap: 40px; align-items: center; padding: 38px 0 22px; }
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px;
+    padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,214,130,.34);
+    background: rgba(255,214,130,.08); color: #ffe6b6; font-size: 12px; letter-spacing: .08em;
+  }
+  .eyebrow i{ width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); font-style: normal; }
+  .hero h1{
+    margin: 0; font-family: var(--serif); font-weight: 500; font-style: italic;
+    font-size: clamp(34px, 5.2vw, 60px); line-height: 1.1; letter-spacing: .01em;
+    background: linear-gradient(100deg, #fff8e6 8%, #ffe08a 44%, #ffb25e 76%, #6ff0d0 112%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 14px rgba(0,0,0,.75));
+  }
+  .hero .lead{ margin: 18px 0 0; font-size: clamp(14.5px, 1.4vw, 16px); line-height: 1.85; color: var(--muted); max-width: 520px; }
+  .hero .lead strong{ color: #ffe3ad; font-weight: 600; }
+  .cta-row{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .cta{
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 24px; border-radius: 15px;
+    font-size: 15.5px; font-weight: 700; letter-spacing: .06em; text-decoration: none;
+    transition: transform .15s, filter .2s, background .2s, border-color .2s;
+  }
+  .cta:active{ transform: scale(.98); }
+  .cta-primary{
+    background: linear-gradient(120deg, var(--gold), var(--orange)); color: #1b1522;
+    box-shadow: 0 14px 30px -14px rgba(255,190,100,.95), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .cta-ghost{ border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #edf3ff; }
+  .cta .arrow{ font-weight: 700; }
+  .badges{ display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--faint); letter-spacing: .03em; }
+  .badges li{ display: inline-flex; align-items: center; gap: 7px; }
+  .badges li::before{ content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); opacity: .9; }
+
+  /* 主视觉右侧：浏览器框 + 手机叠放 */
+  .showcase{ position: relative; padding: 8px 6px 34px 20px; }
+  .browser{
+    border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.14);
+    background: #0a1327; box-shadow: 0 34px 80px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4);
+    transform: rotate(.6deg);
+  }
+  .browser-bar{ display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .dots{ display: inline-flex; gap: 5px; flex: none; }
+  .dots i{ width: 8px; height: 8px; border-radius: 50%; background: #ff6b62; }
+  .dots i:nth-child(2){ background: #ffc14d; }
+  .dots i:nth-child(3){ background: #4fd07a; }
+  .addr{
+    flex: 1; min-width: 0; height: 22px; line-height: 22px; padding: 0 10px; border-radius: 7px;
+    background: rgba(4,9,21,.6); color: var(--faint); font-size: 10.5px; letter-spacing: .02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .browser img{ width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .phone{
+    position: absolute; left: -8px; bottom: -4px; width: 150px; padding: 5px; border-radius: 24px;
+    background: #0b1428; border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 26px 50px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(0,0,0,.5);
+    transform: rotate(-3.2deg);
+  }
+  .phone img{ border-radius: 19px; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: 50% 20%; }
+
+  /* 区块标题 */
+  section{ padding: 34px 0 8px; }
+  .sec-head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .sec-head h2{ margin: 0; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 12px; }
+  .sec-head h2::before{ content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px rgba(255,200,110,.9); flex: none; }
+  .sec-head p{ margin: 0; font-size: 13.5px; color: var(--faint); letter-spacing: .03em; }
+
+  /* 版本卡片 */
+  .grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .card{
+    display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--card);
+    box-shadow: 0 26px 60px -30px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .shot{ position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: #071022; }
+  .shot img{ width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .shot.is-portrait img{ object-position: 50% 18%; }
+  .tag{
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+    background: rgba(8,14,30,.72); border: 1px solid rgba(255,255,255,.2); color: #e8f1ff;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .tag.is-gold{ background: linear-gradient(120deg, var(--gold), var(--orange)); color: #1b1522; border-color: transparent; }
+  .tag.is-teal{ background: rgba(89,240,200,.16); border-color: rgba(89,240,200,.5); color: #b9ffec; }
+  .card-body{ display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 20px; flex: 1; }
+  .card-body h3{ margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .02em; display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+  .card-body h3 small{ font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 13.5px; color: var(--faint); letter-spacing: .02em; }
+  .card-body p{ margin: 0; font-size: 14px; line-height: 1.78; color: var(--muted); }
+  .chips{ display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0 0; padding: 0; list-style: none; }
+  .chips li{ padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 12px; color: rgba(224,236,255,.76); letter-spacing: .02em; }
+  .card-actions{ display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+  .open{
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-height: 46px; padding: 0 20px; border-radius: 13px;
+    font-size: 14px; font-weight: 700; letter-spacing: .05em; text-decoration: none;
+    transition: transform .15s, filter .2s, background .2s, border-color .2s;
+  }
+  .open:active{ transform: scale(.97); }
+  .open-gold{ background: linear-gradient(120deg, var(--gold), var(--orange)); color: #1b1522; box-shadow: 0 12px 26px -14px rgba(255,190,100,.9); }
+  .open-glass{ border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); color: #edf3ff; }
+  .src{ font-size: 13px; color: var(--faint); text-decoration: none; border-bottom: 1px dashed rgba(204,220,255,.35); padding-bottom: 1px; transition: color .2s, border-color .2s; }
+
+  /* 玩法 */
+  .tips{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .tip{
+    padding: 18px 16px 16px; border-radius: 18px; border: 1px solid var(--line);
+    background: linear-gradient(165deg, rgba(20,33,62,.66), rgba(7,12,25,.8));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .tip .no{ font-family: var(--serif); font-style: italic; font-size: 13px; color: var(--gold); letter-spacing: .08em; opacity: .9; }
+  .tip h3{ margin: 6px 0 6px; font-size: 15.5px; font-weight: 600; letter-spacing: .02em; }
+  .tip p{ margin: 0; font-size: 13px; line-height: 1.75; color: var(--muted); }
+  .params{
+    margin: 16px 0 0; padding: 14px 16px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.14);
+    background: rgba(255,255,255,.03); font-size: 12.5px; line-height: 1.9; color: var(--faint); letter-spacing: .02em;
+  }
+  .params code{ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; color: #ffe3ad; background: rgba(255,214,130,.08); padding: 1px 6px; border-radius: 6px; white-space: nowrap; }
+
+  /* 部署与兼容 */
+  .info-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .info{
+    padding: 22px 22px 20px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card);
+    box-shadow: 0 26px 60px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .info h3{ margin: 0 0 12px; font-size: 17px; font-weight: 600; letter-spacing: .02em; display: flex; align-items: center; gap: 9px; }
+  .info h3 i{ width: 7px; height: 7px; border-radius: 50%; flex: none; font-style: normal; }
+  .info.deploy h3 i{ background: var(--teal); box-shadow: 0 0 12px var(--teal); }
+  .info.compat h3 i{ background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+  .info ul{ margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .info li{ position: relative; padding-left: 16px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .info li::before{ content: ""; position: absolute; left: 0; top: .66em; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.35); }
+  .info li strong{ color: #f1f6ff; font-weight: 600; }
+  .info code{ font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; color: #ffe3ad; background: rgba(255,214,130,.08); padding: 1px 6px; border-radius: 6px; }
+  .credits{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .credits span{ padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.035); font-size: 12px; color: var(--faint); letter-spacing: .02em; }
+
+  footer{ margin-top: 44px; padding: 26px 0 calc(30px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255,255,255,.08); }
+  .foot{ display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--faint); letter-spacing: .03em; }
+  .foot nav{ display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .foot a{ color: rgba(222,234,255,.78); text-decoration: none; border-bottom: 1px solid transparent; padding: 4px 0; transition: color .2s, border-color .2s; }
+
+  /* 仅精确指针启用悬停效果，避免触屏“粘滞悬停” */
+  @media (hover: hover) and (pointer: fine){
+    .ghost:hover{ background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+    .cta-primary:hover, .open-gold:hover{ filter: brightness(1.07); }
+    .cta-ghost:hover, .open-glass:hover{ background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.32); }
+    .src:hover{ color: var(--gold); border-color: var(--gold); }
+    .card:hover{ transform: translateY(-4px); border-color: rgba(255,214,130,.32); box-shadow: 0 34px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,214,130,.1); }
+    .card:hover .shot img{ transform: scale(1.035); }
+    .foot a:hover{ color: var(--gold); border-color: var(--gold); }
+  }
+  .cta:focus-visible, .open:focus-visible, .ghost:focus-visible, .src:focus-visible, .foot a:focus-visible, .brand:focus-visible{ outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+
+  /* 响应式 */
+  @media (max-width: 960px){
+    .hero{ grid-template-columns: 1fr; gap: 30px; padding-top: 26px; }
+    .showcase{ max-width: 620px; padding: 6px 10px 38px 22px; }
+    .phone{ width: 132px; left: 0; }
+    .tips{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 820px){
+    .grid{ grid-template-columns: 1fr; gap: 18px; }
+    .info-grid{ grid-template-columns: 1fr; gap: 16px; }
+  }
+  @media (max-width: 560px){
+    .wrap{ padding: 0 16px; }
+    .topbar{ padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+    .brand small{ display: none; }
+    .hero{ padding: 20px 0 12px; gap: 26px; }
+    .hero h1{ font-size: clamp(32px, 10vw, 44px); }
+    .hero .lead{ margin-top: 14px; font-size: 14.5px; line-height: 1.8; }
+    .cta-row{ margin-top: 22px; gap: 10px; }
+    .cta{ flex: 1 1 140px; min-height: 50px; padding: 0 14px; font-size: 15px; }
+    .showcase{ padding: 2px 4px 30px 16px; }
+    .browser{ border-radius: 14px; }
+    .phone{ width: 104px; left: -6px; bottom: -6px; padding: 4px; border-radius: 18px; }
+    .phone img{ border-radius: 14px; }
+    .addr{ font-size: 9.5px; }
+    section{ padding-top: 28px; }
+    .sec-head{ margin-bottom: 14px; gap: 6px; }
+    .sec-head p{ font-size: 12.5px; }
+    .card-body{ padding: 16px 16px 18px; gap: 9px; }
+    .card-body h3{ font-size: 18.5px; }
+    .card-body p, .info li{ font-size: 13.5px; }
+    .open{ flex: 1 1 auto; }
+    .tips{ grid-template-columns: 1fr; gap: 10px; }
+    .tip{ padding: 15px 15px 14px; }
+    .info{ padding: 18px 16px 16px; border-radius: 18px; }
+    .params{ padding: 12px 13px; font-size: 12px; line-height: 1.95; }
+    .foot{ justify-content: center; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    *{ transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="回到首页">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.6l3.5 7.9 8.6.8-6.5 5.7 1.9 8.4L16 22.1 8.5 26.4l1.9-8.4-6.5-5.7 8.6-.8z" fill="#ffd16e"/></svg>
+      游乐园雪夜<small>XMAS DREAM TREE</small>
+    </a>
+    <a class="ghost" href="https://github.com/meng135mei/xmas-dream-tree" target="_blank" rel="noopener">GitHub 仓库 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <!-- 主视觉 -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div>
+        <p class="eyebrow"><i aria-hidden="true"></i>Three.js 0.170 · 单文件场景 · GitHub Pages 托管</p>
+        <h1 id="heroTitle">游乐园雪夜<br>梦幻圣诞树</h1>
+        <p class="lead">一棵深绿云杉巨树站在飘雪的旧城街心：一条<strong>金色魔法光带</strong>自树底盘旋至顶端的<strong>金色正五角星</strong>，红、宝蓝、金、银彩球与金铃、白缎结、水晶坠饰挂满枝头；身后是灯火通明的<strong>游乐园与巨型摩天轮</strong>，午夜蓝星空里流淌着<strong>青绿色极光</strong>。全部用代码实时渲染，<strong>无需安装、无需构建，手机直接打开</strong>。</p>
+        <div class="cta-row">
+          <a class="cta cta-primary" href="./mobile.html">打开手机版 <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="cta cta-ghost" href="./desktop.html">桌面版</a>
+        </div>
+        <ul class="badges">
+          <li>全站 HTTPS</li>
+          <li>手机触控适配</li>
+          <li>单个 HTML 文件</li>
+          <li>零外部图片 / 音频</li>
+        </ul>
+      </div>
+      <div class="showcase" aria-label="场景预览：桌面版与手机版">
+        <div class="browser">
+          <div class="browser-bar" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="addr">meng135mei.github.io/xmas-dream-tree/desktop.html</span>
+          </div>
+          <img src="assets/desktop-clean.jpg" width="1200" height="630" alt="桌面版场景截图：深绿云杉巨树、金色魔法光带、青绿极光与街后游乐园的巨型摩天轮" fetchpriority="high">
+        </div>
+        <div class="phone" aria-hidden="true">
+          <img src="assets/mobile-portrait.jpg" width="1170" height="2532" alt="">
+        </div>
+      </div>
+    </section>
+
+    <!-- 四个版本 -->
+    <section id="editions" aria-labelledby="editionsTitle">
+      <div class="sec-head">
+        <h2 id="editionsTitle">四个版本，任选其一</h2>
+        <p>同一主题的四次迭代，均为可直接运行的单个 HTML</p>
+      </div>
+      <div class="grid">
+
+        <article class="card">
+          <div class="shot">
+            <span class="tag is-gold">推荐 · 手机优先</span>
+            <img src="assets/mobile-landscape.jpg" width="1170" height="541" alt="手机版场景截图：横屏下的冷调圣诞树与游乐园" loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>手机适配版 <small>Mobile Edition</small></h3>
+            <p>为触屏而生的完整场景：底部抽屉面板、大号按钮、安全区留白；单指旋转、双指缩放、轻点树身晃落积雪；横竖屏切换自动重排机位，低端机自动降档。</p>
+            <ul class="chips">
+              <li>响应式 + 安全区</li><li>触控手势</li><li>横竖屏重排</li><li>约 241 KB</li>
+            </ul>
+            <div class="card-actions">
+              <a class="open open-gold" href="./mobile.html">打开手机版 <span aria-hidden="true">→</span></a>
+              <a class="src" href="https://github.com/meng135mei/xmas-dream-tree/blob/main/photoreal-market-xmas-mobile.html" target="_blank" rel="noopener">查看源码</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="shot">
+            <span class="tag">桌面版</span>
+            <img src="assets/desktop.jpg" width="1280" height="800" alt="桌面版场景截图：巨树、极光、游乐园巨型摩天轮与街两侧建筑" loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>梦幻圣诞树 · 桌面版 <small>Desktop Edition</small></h3>
+            <p>1440×900 全屏构图：约 11 单位高的深绿云杉，520 颗高光彩球、单条金色魔法光带与流动星尘、金色正五角星；街后唯一一座巨型摩天轮、过山车、大顶帐篷与旋转木马，左侧 3 栋右侧 2 栋风格各异的建筑。</p>
+            <ul class="chips">
+              <li>完整画质</li><li>HDRI 金属反射</li><li>八音盒 + 环境音</li><li>约 235 KB</li>
+            </ul>
+            <div class="card-actions">
+              <a class="open open-glass" href="./desktop.html">打开桌面版 <span aria-hidden="true">→</span></a>
+              <a class="src" href="https://github.com/meng135mei/xmas-dream-tree/blob/main/photoreal-market-xmas.html" target="_blank" rel="noopener">查看源码</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="shot">
+            <span class="tag">早期版本</span>
+            <img src="assets/cabin.jpg" width="1280" height="800" alt="木屋雪夜版场景截图：树后木质舞台、原木小屋与旋转木马" loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>木屋雪夜版 <small>Cabin &amp; Stage</small></h3>
+            <p>写实向的早期版本：树后木质舞台带金丝绒帷幕与松枝拱门，可一键搬到左侧院；两旁是原木小屋与半木结构老屋、旋转木马、集市摊位与提灯，金属挂饰接入 HDRI 反射。</p>
+            <ul class="chips">
+              <li>舞台可搬迁</li><li>HDRI 环境</li><li>2048 阴影</li><li>约 106 KB</li>
+            </ul>
+            <div class="card-actions">
+              <a class="open open-glass" href="./cabin.html">打开木屋版 <span aria-hidden="true">→</span></a>
+              <a class="src" href="https://github.com/meng135mei/xmas-dream-tree/blob/main/photoreal-xmas.html" target="_blank" rel="noopener">查看源码</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="shot">
+            <span class="tag">初版 · 低多边形</span>
+            <img src="assets/classic.jpg" width="1280" height="800" alt="低多边形初版场景截图：卡通风格的层叠圣诞树、螺旋灯珠与礼物盒" loading="lazy">
+          </div>
+          <div class="card-body">
+            <h3>低多边形初版 <small>Low-Poly Classic</small></h3>
+            <p>一切的起点：低多边形卡通雪夜。7 层锥体树冠、420 颗螺旋灯珠、金属挂饰、树下礼盒，支持三套配色主题、整树逐个点亮与自动旋转，界面轻快，适合低性能设备。</p>
+            <ul class="chips">
+              <li>三套主题</li><li>逐个点亮</li><li>最轻量</li><li>约 56 KB</li>
+            </ul>
+            <div class="card-actions">
+              <a class="open open-glass" href="./classic.html">打开初版 <span aria-hidden="true">→</span></a>
+              <a class="src" href="https://github.com/meng135mei/xmas-dream-tree/blob/main/index.html" target="_blank" rel="noopener">查看源码</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 玩法 -->
+    <section id="play" aria-labelledby="playTitle">
+      <div class="sec-head">
+        <h2 id="playTitle">怎么玩</h2>
+        <p>手机与桌面共用同一套操作逻辑</p>
+      </div>
+      <div class="tips">
+        <div class="tip">
+          <div class="no">01</div>
+          <h3>拖动旋转</h3>
+          <p>单指按住拖动（桌面为鼠标拖拽）即可环绕圣诞树与游乐园，带阻尼缓停，俯仰限制在地面以上。</p>
+        </div>
+        <div class="tip">
+          <div class="no">02</div>
+          <h3>捏合缩放</h3>
+          <p>双指捏合 / 张开（桌面为滚轮）拉近推远，双指仅缩放不旋转，不会误触其他效果。</p>
+        </div>
+        <div class="tip">
+          <div class="no">03</div>
+          <h3>轻点树身</h3>
+          <p>手指轻点树冠，整树轻晃、枝头积雪迸落，并有一声很轻的铃音与雪落声；点空白或拖动不会触发。</p>
+        </div>
+        <div class="tip">
+          <div class="no">04</div>
+          <h3>三枚按钮</h3>
+          <p>底部面板：点亮 / 熄灭树灯（主按钮）、音乐与环境音开关、自动旋转开关；手机版还带横屏提示。</p>
+        </div>
+      </div>
+      <p class="params">调试参数（加在场景地址后）：<code>?lite=1</code> 低配模式 · <code>?nohdri=1</code> 跳过 HDRI · <code>?mute=1</code> 静音 · <code>?still=1</code> 冻结动效 · <code>?aurora=0</code> 关闭极光 · <code>?grade=0</code> 关闭色调后期</p>
+    </section>
+
+    <!-- 部署与兼容 -->
+    <section id="deploy" aria-labelledby="deployTitle">
+      <div class="sec-head">
+        <h2 id="deployTitle">托管与兼容</h2>
+        <p>纯静态站点，没有服务器与数据库</p>
+      </div>
+      <div class="info-grid">
+        <div class="info deploy">
+          <h3><i aria-hidden="true"></i>托管在 GitHub Pages</h3>
+          <ul>
+            <li><strong>发布目录</strong>：<code>main</code> 分支的 <code>/docs</code>；场景页由根目录 <code>node sync-pages.mjs</code> 同步而来。</li>
+            <li><strong>HTTPS 自动生效</strong>：GitHub 自动签发并续期证书，HTTP 请求自动跳转到 HTTPS。</li>
+            <li><strong>子路径适配</strong>：站点挂在 <code>/xmas-dream-tree/</code> 下，全站链接与图片均为相对路径，换仓库名也不用改代码。</li>
+            <li><strong>自动重建</strong>：每次 <code>git push</code> 到 <code>main</code> 后约 1 分钟自动更新，无需任何构建命令。</li>
+          </ul>
+        </div>
+        <div class="info compat">
+          <h3><i aria-hidden="true"></i>打开前需要知道</h3>
+          <ul>
+            <li><strong>浏览器</strong>：需要支持 WebGL2 的现代浏览器 —— iOS / iPadOS Safari 15+、Android Chrome 90+、桌面 Chrome / Edge / Firefox。</li>
+            <li><strong>联网</strong>：首次打开从 jsDelivr 加载 Three.js 0.170（约 2 MB）；金属反射用的 HDRI（1.87 MB）异步加载，失败或省流模式会自动回退，不影响场景。</li>
+            <li><strong>声音</strong>：八音盒与环境音全部由 Web Audio 实时合成，没有外部音频文件；受自动播放策略限制，<strong>首次触摸或点击后才会发声</strong>，iPhone 静音拨片会静音。</li>
+            <li><strong>低端机</strong>：地址后加 <code>?lite=1</code> 可强制低配模式（降低渲染分辨率与粒子数量）；页面也会检测帧率自动降档。</li>
+          </ul>
+          <div class="credits">
+            <span>Three.js 0.170 · MIT</span>
+            <span>HDRI · Poly Haven satara_night_1k · CC0</span>
+            <span>无外部图片 / 模型 / 音频</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <span>© 2026 meng135mei · 游乐园雪夜 · 梦幻圣诞树 · 托管于 GitHub Pages</span>
+      <nav aria-label="页脚导航">
+        <a href="./mobile.html">手机版</a>
+        <a href="./desktop.html">桌面版</a>
+        <a href="https://github.com/meng135mei/xmas-dream-tree" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
