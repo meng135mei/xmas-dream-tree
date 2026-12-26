@@ -94,6 +94,19 @@ git add -A && git commit -m "update scene" && git push
 - 或起本地服务：`python -m http.server 8080`，访问 `http://localhost:8080/photoreal-market-xmas-mobile.html`。
 - 想验证 Pages 子路径效果：把 `docs/` 目录挂到 `/xmas-dream-tree/` 下访问（所有链接与图片均为相对路径，`docs/404.html` 会动态推导 `/<repo>/` 根路径）。
 
+## 上线记录（2026-12-26 已验证）
+
+- `git push` 成功：`main` 分支 27 个文件、约 3.5 MB；Pages 来源 `main /docs`，状态 `built`，`Enforce HTTPS` 已开启。
+- 线上检查：
+  - `http://meng135mei.github.io/xmas-dream-tree/` → `301` 跳转到 `https://`；HTTPS 首页 `200`（`server: GitHub.com`）。
+  - `mobile.html / desktop.html / cabin.html / classic.html` 与 7 张 `assets/*.jpg` 全部 `200`，且内容与本地 `docs/` 字节一致。
+  - 不存在的路径返回 `404` 并展示自定义 `404.html`（"这片雪地没有页面"）。
+- 浏览器实测（无头 Edge + 手机模拟 390×844，直接访问线上地址）：
+  - `mobile.html` 约 2 秒就绪，`isSecureContext = true`，手机预算生效（DPR 1.5、FOV 58°、可见点光 7、203 draw calls），底部抽屉 370×210、按钮高度 52/48/48。
+  - 所有外部请求 `200`：Three.js 0.170 各模块（jsDelivr）、`satara_night_1k.hdr`（Poly Haven）、站内页面与图片；控制台 0 异常、0 失败请求。
+  - `desktop.html` 就绪，FOV 48°、单座摩天轮（r=8.8、14 吊舱）、349 draw calls / 304,072 三角面。
+  - 首页 4 张版本卡片图片全部加载、无横向溢出，主按钮指向 `./mobile.html`。
+
 ## 站点技术说明
 
 - **纯静态**：没有服务器、数据库、构建命令或 `node_modules`；每次 `git push` 由 GitHub Pages 直接发布 `docs/`。

@@ -5,6 +5,7 @@
 _build/
 _m/
 _shots/
+_verify/
 _*.py
 _*.mjs
 _*.png
